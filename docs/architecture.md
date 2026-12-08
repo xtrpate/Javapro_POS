@@ -29,9 +29,11 @@ Tailwind v4 is integrated with `@tailwindcss/vite` and a CSS import; no v3-only 
 
 ## Database architecture and preliminary relationships
 
-The pool uses a bounded connection count, connection timeout, utf8mb4, and UTC driver timezone. Readiness borrows/releases a pooled connection and runs `SELECT 1`. No schema is initialized automatically. Candidate Phase 2 tables are `users`, `categories`, `products`, `sales`, `sale_items`, `payments`, `stock_movements`, and `audit_logs`.
+The pool uses a bounded connection count, connection timeout, utf8mb4, UTC driver timezone, date strings, exact decimal strings, and string representations for large integers. Readiness borrows/releases a pooled connection and runs `SELECT 1`. A transaction helper acquires, commits or rolls back, and releases one pooled connection for future workflows. No schema is initialized automatically. Candidate Phase 2 tables are `roles`, `users`, `categories`, `products`, `sales`, `sale_items`, `payments`, `stock_movements`, and `audit_logs`.
 
 Likely relationships: categories have products; users create sales and audit events; sales have sale items and payments; sale items reference products while preserving sold price; stock movements reference products and may reference a sale or adjustment actor. Keys, deletion rules, and cardinality need schema design in Phase 2.
+
+The local XAMPP server was found listening on port 3306, but the configured runtime account could not authenticate without a supplied password. Its product/version and live schema have not been verified. The migration runner and read-only check scripts require a structure export to complete exact schema comparison, initial migration creation, and safe baseline support. See [database schema status](database-schema.md).
 
 ## Security and integrity
 
@@ -40,3 +42,13 @@ Use environment secrets and least-privilege DB identities. Production errors do 
 ## Future Purchase Order Management
 
 Purchasing can be added as a separate backend/frontend feature using suppliers, purchase orders, purchase order items, goods receipts, and goods receipt items. Receiving should add stock through the same inventory movement model used by adjustments and sales; it should reuse product identity and avoid changing historical sales. Exact purchasing workflows are outside Phase 1.
+
+# Phase 2.2 update
+
+The API mounts authentication, administrator user, product, and category routes. Express sessions are persisted to MariaDB through `backend/src/config/mysqlSessionStore.js`; the session table is created by applied migration 002. The frontend uses an in-memory CSRF token and an HttpOnly cookie session. Roles are reloaded from MariaDB for authorization on each request. See [authentication](authentication.md) and [catalog management](catalog-management.md).
+
+Catalog routes use dedicated validators, repositories, a service, controllers, and versioned routes. Catalog writes and sanitized audit snapshots share a transaction. The existing schema is reused; stock quantity remains read-only through catalog APIs. The administrator frontend has separate Products and Categories screens.
+
+# Phase 2.4 inventory update
+
+Inventory is administrator-only at `/api/v1/inventory`, with an admin page at `/inventory`. Its service owns stock rules and can participate in an existing transaction for future checkout use. Manual changes lock the product row and write product quantity, movement history, and audit log on one connection. Migration 003 adds idempotency storage and remains unapplied pending review; see [inventory management](inventory-management.md).

@@ -15,6 +15,10 @@ const pool = mysql.createPool({
   connectTimeout: 10000,
   charset: 'utf8mb4',
   timezone: 'Z',
+  dateStrings: true,
+  supportBigNumbers: true,
+  bigNumberStrings: true,
+  decimalNumbers: false,
 });
 
 async function checkDatabase() {
@@ -26,4 +30,23 @@ async function checkDatabase() {
   }
 }
 
-module.exports = { pool, checkDatabase };
+async function withTransaction(callback) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await callback(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch {
+      // Preserve the operation error; DDL and connection failures may limit rollback.
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+module.exports = { pool, checkDatabase, withTransaction };

@@ -1,6 +1,7 @@
 const config = require('./config/env');
 const app = require('./app');
 const { pool } = require('./config/db');
+const { sessionStore } = require('./config/session');
 
 const server = app.listen(config.port, () => {
   console.log(`Javapro POS API listening on port ${config.port}`);
@@ -20,6 +21,7 @@ async function shutdown(signal) {
   forceExit.unref();
   server.close(async (error) => {
     try {
+      sessionStore.close();
       await pool.end();
       if (error) throw error;
       process.exitCode = 0;

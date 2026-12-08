@@ -22,7 +22,7 @@ Javapro POS is a planned web-based point of sale system for Javapro Machinery Wo
 - Provide searchable transaction history and operational summaries.
 - Show service health and database readiness separately.
 
-These workflows are future requirements. The current Phase 1 interface contains navigable placeholders and does not implement them.
+Authentication and catalog management are now implemented in Phase 2.2 and Phase 2.3. Checkout, sales, inventory operations, and reporting remain future requirements; those screens are still placeholders.
 
 ## Non-functional requirements
 

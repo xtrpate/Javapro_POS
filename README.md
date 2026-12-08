@@ -1,10 +1,10 @@
 # Javapro POS
 
-A web-based point of sale foundation for **Javapro Machinery Works**. Phase 1 establishes the project structure, documentation, frontend shell, health API, and MySQL connectivity configuration. Business workflows are planned and are not represented as completed.
+A web-based point of sale foundation for **Javapro Machinery Works**. Phase 2.2 adds session authentication and administrator user APIs; Phase 2.3 adds product and category catalog management. Inventory, POS checkout, sales and reporting remain placeholders.
 
 ## Objectives and modules
 
-The planned system will support Authentication and Authorization, Product Management, Point of Sale, Sales and Receipts, Basic Inventory Management, and Dashboard and Reports. The current UI provides clearly marked placeholders for the planned screens.
+Authentication and administrator user APIs are implemented, as are product and category catalog management. Point of Sale, Sales and Receipts, inventory operations, and Dashboard and Reports remain planned modules with placeholder screens.
 
 ## Technology and architecture
 
@@ -13,9 +13,9 @@ React/Vite/JavaScript/Tailwind v4 frontend and an Express/CommonJS backend are s
 ## Structure
 
 ```text
-frontend/                 React app, routes, layout, shared UI, API client
-backend/src/config/       Environment and MySQL pool
-backend/src/routes/       Versioned health routes
+frontend/                 React app, auth context, protected routes, layout, API client
+backend/src/config/       Environment, MySQL pool, database session store
+backend/src/routes/       Versioned health, authentication and user routes
 backend/src/controllers/  HTTP health handlers
 backend/src/middleware/   Not-found and error handling
 database/                 Safe database setup and migration guidance
@@ -44,15 +44,22 @@ The backend defaults to `http://localhost:5000`; Vite uses `http://localhost:517
 
 ## Commands
 
-| Command                | Purpose                               |
-| ---------------------- | ------------------------------------- |
-| `npm run dev`          | Start backend and frontend together   |
-| `npm run dev:frontend` | Start only Vite                       |
-| `npm run dev:backend`  | Start only Express with Nodemon       |
-| `npm run build`        | Build frontend assets                 |
-| `npm run lint`         | Run ESLint                            |
-| `npm run format`       | Format repository files with Prettier |
-| `npm run format:check` | Check formatting                      |
+| Command                     | Purpose                                                          |
+| --------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`               | Start backend and frontend together                              |
+| `npm run dev:frontend`      | Start only Vite                                                  |
+| `npm run dev:backend`       | Start only Express with Nodemon                                  |
+| `npm run build`             | Build frontend assets                                            |
+| `npm run lint`              | Run ESLint                                                       |
+| `npm run format`            | Format repository files with Prettier                            |
+| `npm run format:check`      | Check formatting                                                 |
+| `npm run db:check`          | Read-only server, table, role and FK presence checks             |
+| `npm run db:status`         | Show applied/pending migration checksums                         |
+| `npm run db:migrate`        | Apply reviewed migrations using the separate migration account   |
+| `npm run db:baseline`       | Register an inspected existing schema after explicit review      |
+| `npm run db:seed`           | Run reviewed idempotent seed SQL explicitly                      |
+| `npm run user:create-admin` | Interactively create the initial administrator (after migration) |
+| `npm test`                  | Run backend unit and request-boundary tests                      |
 
 ## Health checks
 
@@ -65,9 +72,11 @@ Invoke-RestMethod http://localhost:5000/api/v1/health/ready
 
 The first checks the HTTP service and does not require MySQL. The second runs `SELECT 1` through the pool and returns `database: connected` only when successful; a database problem returns HTTP 503. The frontend header checks the basic health endpoint and reports API reachability.
 
+For XAMPP setup, phpMyAdmin verification, separate runtime/migration users, and safe migration/baseline instructions, see [database/README.md](database/README.md). `backend/.env` accepts `DB_MIGRATION_USER` and `DB_MIGRATION_PASSWORD` separately from application credentials. The current schema has been verified and migration 001 has been baselined.
+
 ## Development status and roadmap
 
-Phase 1 foundation is initialized. Authentication, CRUD, checkout, inventory operations, receipts, reports, migrations, and finalized schema remain future work. See [development roadmap](docs/development-roadmap.md) and [API conventions](docs/api-conventions.md). Company decisions including tax/receipt rules and product conventions remain pending; no BIR compliance is claimed.
+Phase 2.1 database verification is complete, and Phase 2.2 authentication is implemented. Phase 2.3 adds product and category management using the verified existing tables. Inventory changes, checkout, sales, and reporting remain planned. See [catalog management](docs/catalog-management.md), [authentication](docs/authentication.md), [roles and permissions](docs/roles-and-permissions.md), [development roadmap](docs/development-roadmap.md), [API conventions](docs/api-conventions.md), and [database schema](docs/database-schema.md). Company decisions on role permissions and tax/receipt rules remain pending; no BIR compliance is claimed.
 
 ## Troubleshooting
 

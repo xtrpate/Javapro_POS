@@ -13,7 +13,14 @@
     "build": "npm run build --workspace=frontend",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:check": "npm run db:check --workspace=backend",
+    "db:status": "npm run db:status --workspace=backend",
+    "db:migrate": "npm run db:migrate --workspace=backend",
+    "db:baseline": "npm run db:baseline --workspace=backend",
+    "db:seed": "npm run db:seed --workspace=backend",
+    "user:create-admin": "npm run user:create-admin --workspace=backend",
+    "test": "npm run test --workspace=backend"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
